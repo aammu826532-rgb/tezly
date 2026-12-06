@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tezly - 10 Mins Delivery</title>
+<style>
+body{font-family:sans-serif;padding:15px;margin:0}
+.dark{background:#111;color:#fff}
+.card{border:1px solid #ddd;border-radius:12px;padding:12px;background:#f9f9f9}
+.dark .card{background:#222;border-color:#444}
+button{padding:8px 12px;border-radius:20px;border:none;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.cart{position:fixed;bottom:0;left:0;right:0;background:green;color:#fff;padding:12px;text-align:center}
+input{padding:12px;width:85%;margin:6px;border-radius:10px;border:1px solid #ccc}
+.loginBox{max-width:400px;margin:40px auto;text-align:center;border:1px solid #ddd;padding:20px;border-radius:15px}
+</style>
+</head>
+<body id="body">
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="loginBox">
+<h1>⚡ Tezly</h1>
+<h2>Login / Signup</h2>
+<input id="phone" placeholder="📱 Enter Mobile Number"><br>
+<input id="name" placeholder="👤 Enter Your Name"><br>
+<button onclick="doLogin()" style="background:green;color:#fff;padding:12px 30px;font-size:16px">Login →</button>
+<p id="msg"></p>
+</div>
+
+<!-- HOME PAGE - Hidden first -->
+<div id="homePage" style="display:none">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h1>⚡ Tezly</h1>
+<button onclick="logout()" style="background:black;color:white">Logout</button>
+</div>
+<p>Welcome, <b id="userName"></b> 👋</p>
+<div style="background:#ffcc00;padding:12px;border-radius:10px;color:#000;font-weight:bold">🎁 50% OFF First Order | Code: TEZLY50</div>
+<br>
+<button onclick="toggleDark()">🌙 Dark Mode</button>
+<br><br>
+<input id="search" oninput="render()" placeholder="🔍 Search Milk, Tomato...">
+<br><br>
+<button onclick="setCat('All')">All</button>
+<button onclick="setCat('Dairy')">Dairy</button>
+<button onclick="setCat('Vegetables')">Vegetables</button>
+<button onclick="setCat('Fruits')">Fruits</button>
+<button onclick="setCat('Snacks')">Snacks</button>
+<div id="list" class="grid"></div>
+<div style="height:100px"></div>
+<div class="cart">
+🛒 Cart: <span id="count">0</span> | Total: ₹<span id="total">0</span> | After Discount: ₹<span id="final">0</span><br>
+<input id="coupon" placeholder="TEZLY50" style="padding:6px;margin-top:6px;width:100px">
+<button onclick="applyCoupon()">Apply</button>
+</div>
+</div>
+
+<script>
+let products=[
+{name:"Full Cream Milk 1L",price:58,cat:"Dairy",emoji:"🥛"},
+{name:"Toned Milk 1L",price:52,cat:"Dairy",emoji:"🥛"},
+{name:"Almond Milk 1L",price:120,cat:"Dairy",emoji:"🥛"},
+{name:"Oats Milk 1L",price:140,cat:"Dairy",emoji:"🥛"},
+{name:"Curd 500g",price:40,cat:"Dairy",emoji:"🍶"},
+{name:"Paneer 200g",price:90,cat:"Dairy",emoji:"🧀"},
+{name:"Hybrid Tomato 1kg",price:30,cat:"Vegetables",emoji:"🍅"},
+{name:"Desi Tomato 1kg",price:35,cat:"Vegetables",emoji:"🍅"},
+{name:"Cherry Tomato 250g",price:60,cat:"Vegetables",emoji:"🍅"},
+{name:"Green Tomato 500g",price:25,cat:"Vegetables",emoji:"🍅"},
+{name:"Onion 1kg",price:28,cat:"Vegetables",emoji:"🧅"},
+{name:"Potato 1kg",price:32,cat:"Vegetables",emoji:"🥔"},
+{name:"Carrot 500g",price:24,cat:"Vegetables",emoji:"🥕"},
+{name:"Spinach 1 Bunch",price:20,cat:"Vegetables",emoji:"🥬"},
+{name:"Banana 1 Dozen",price:40,cat:"Fruits",emoji:"🍌"},
+{name:"Apple 1kg",price:140,cat:"Fruits",emoji:"🍎"},
+{name:"Mango 1kg",price:90,cat:"Fruits",emoji:"🥭"},
+{name:"Orange 1kg",price:70,cat:"Fruits",emoji:"🍊"},
+{name:"Grapes 500g",price:60,cat:"Fruits",emoji:"🍇"},
+{name:"Chips",price:20,cat:"Snacks",emoji:"🍟"},
+{name:"Biscuits",price:30,cat:"Snacks",emoji:"🍪"},
+{name:"Chocolate",price:50,cat:"Snacks",emoji:"🍫"},
+{name:"Cold Drink 1L",price:40,cat:"Snacks",emoji:"🥤"},
+];
+let cat="All", cart={}, discount=0;
+function doLogin(){
+let p=document.getElementById("phone").value;
+let n=document.getElementById("name").value;
+if(p.length<10){alert("Enter correct mobile number daa!");return;}
+if(!n){alert("Enter your name daa!");return;}
+document.getElementById("loginPage").style.display="none";
+document.getElementById("homePage").style.display="block";
+document.getElementById("userName").innerText=n;
+render();
+}
+function logout(){
+document.getElementById("loginPage").style.display="block";
+document.getElementById("homePage").style.display="none";
+}
+function setCat(c){cat=c;render();}
+function toggleDark(){document.getElementById("body").classList.toggle("dark");}
+function applyCoupon(){ if(document.getElementById("coupon").value.toUpperCase()=="TEZLY50"){discount=0.5;alert("50% OFF Applied!")} else {discount=0;alert("Wrong! Try TEZLY50")} render(); }
+function add(i){cart[i]=(cart[i]||0)+1;render();}
+function remove(i){cart[i]--; if(cart[i]<=0) delete cart[i];render();}
+function render(){
+let s=document.getElementById("search").value.toLowerCase();
+let html="";
+products.forEach((p,i)=>{
+if((cat=="All"||p.cat==cat) && p.name.toLowerCase().includes(s)){
+html+=`<div class="card"><div style="font-size:40px">${p.emoji}</div><b>${p.name}</b><br>₹${p.price} | ${p.cat}<br>${cart[i]?`<button onclick="remove(${i})">-</button> ${cart[i]} <button onclick="add(${i})">+</button>`:`<button onclick="add(${i})" style="background:green;color:#fff;margin-top:6px">ADD +</button>`}</div>`;
+}
+});
+document.getElementById("list").innerHTML=html;
+let total=0,count=0; for(let k in cart){total+=products[k].price*cart[k];count+=cart[k];}
+document.getElementById("count").innerText=count;
+document.getElementById("total").innerText=total;
+document.getElementById("final").innerText=Math.round(total*(1-discount));
+}
+</script>
+</body>
+</html>
